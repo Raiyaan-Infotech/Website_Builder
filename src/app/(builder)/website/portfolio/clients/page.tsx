@@ -1,11 +1,13 @@
 "use client";
 
 import * as React from "react";
-import { GripVertical, Plus, Trash2 } from "lucide-react";
+import { CloudUpload, X } from "lucide-react";
 import { WebsiteBuilderLayout } from "../../_components/website-builder-layout";
-import { ImageUpload } from "../../_components/image-upload";
-import { BuilderCountedInput } from "../../_components/builder-field";
-import { PrimaryButton, OutlineButton } from "@/components/ui/button";
+import { FormSection } from "../../_components/form-section";
+import {
+  MultiImageUpload,
+  type MultiImageUploadItem,
+} from "../../_components/multi-image-upload";
 
 interface ClientLogo {
   id: string;
@@ -32,21 +34,71 @@ function logoDataUrl(name: string, color: string, accent: string) {
 }
 
 const initialClients: ClientLogo[] = [
-  { id: "1", name: "Google", logoUrl: logoDataUrl("Google", "#4285f4", "#34a853") },
+  {
+    id: "1",
+    name: "Google",
+    logoUrl: logoDataUrl("Google", "#4285f4", "#34a853"),
+  },
   { id: "2", name: "TATA", logoUrl: logoDataUrl("TATA", "#3158b7", "#3158b7") },
-  { id: "3", name: "Microsoft", logoUrl: logoDataUrl("Microsoft", "#737373", "#f25022") },
-  { id: "4", name: "amazon", logoUrl: logoDataUrl("amazon", "#111827", "#ff9900") },
+  {
+    id: "3",
+    name: "Microsoft",
+    logoUrl: logoDataUrl("Microsoft", "#737373", "#f25022"),
+  },
+  {
+    id: "4",
+    name: "amazon",
+    logoUrl: logoDataUrl("amazon", "#111827", "#ff9900"),
+  },
   { id: "5", name: "IBM", logoUrl: logoDataUrl("IBM", "#0062ff", "#0062ff") },
-  { id: "6", name: "Infosys", logoUrl: logoDataUrl("Infosys", "#007cc3", "#007cc3") },
-  { id: "7", name: "Coca-Cola", logoUrl: logoDataUrl("Coca-Cola", "#dc2626", "#dc2626") },
-  { id: "8", name: "adidas", logoUrl: logoDataUrl("adidas", "#111827", "#111827") },
+  {
+    id: "6",
+    name: "Infosys",
+    logoUrl: logoDataUrl("Infosys", "#007cc3", "#007cc3"),
+  },
+  {
+    id: "7",
+    name: "Coca-Cola",
+    logoUrl: logoDataUrl("Coca-Cola", "#dc2626", "#dc2626"),
+  },
+  {
+    id: "8",
+    name: "adidas",
+    logoUrl: logoDataUrl("adidas", "#111827", "#111827"),
+  },
 ];
 
 export default function PortfolioClientsPage() {
   const [clients, setClients] = React.useState<ClientLogo[]>(initialClients);
-  const [clientName, setClientName] = React.useState("");
-  const [draftLogo, setDraftLogo] = React.useState<string | null>(null);
+  const fileInputRef = React.useRef<HTMLInputElement>(null);
   const objectUrlsRef = React.useRef<string[]>([]);
+  const [isSaving, setIsSaving] = React.useState(false);
+
+  const handleAdd = (files: File[]) => {
+    files.forEach((file) => {
+      const url = URL.createObjectURL(file);
+      objectUrlsRef.current.push(url);
+      setClients((prev) => [
+        ...prev,
+        {
+          id: `${Date.now()}-${Math.random()}`,
+          name: file.name.replace(/\.[^.]+$/, ""),
+          logoUrl: url,
+        },
+      ]);
+    });
+  };
+
+  const handleSave = () => {
+    setIsSaving(true);
+    setTimeout(() => setIsSaving(false), 800);
+  };
+
+  const handleCancel = () => {
+    objectUrlsRef.current.forEach((url) => URL.revokeObjectURL(url));
+    objectUrlsRef.current = [];
+    setClients(initialClients);
+  };
 
   React.useEffect(() => {
     return () => {
@@ -54,129 +106,101 @@ export default function PortfolioClientsPage() {
     };
   }, []);
 
-  const handleLogoSelect = (file: File) => {
-    if (draftLogo?.startsWith("blob:")) URL.revokeObjectURL(draftLogo);
-    const nextUrl = URL.createObjectURL(file);
-    objectUrlsRef.current.push(nextUrl);
-    setDraftLogo(nextUrl);
-  };
-
-  const addClient = () => {
-    const name = clientName.trim();
-    if (!name) return;
-    setClients((current) => [
-      ...current,
-      {
-        id: `${Date.now()}`,
-        name,
-        logoUrl: draftLogo ?? logoDataUrl(name, "#2563eb", "#7c3aed"),
-      },
-    ]);
-    setClientName("");
-    setDraftLogo(null);
+  const handleFiles = (files: FileList | null) => {
+    if (!files) return;
+    Array.from(files).forEach((file) => {
+      if (!file.type.startsWith("image/")) return;
+      const url = URL.createObjectURL(file);
+      objectUrlsRef.current.push(url);
+      setClients((prev) => [
+        ...prev,
+        {
+          id: `${Date.now()}-${Math.random()}`,
+          name: file.name.replace(/\.[^.]+$/, ""),
+          logoUrl: url,
+        },
+      ]);
+    });
   };
 
   const removeClient = (id: string) => {
-    setClients((current) => current.filter((client) => client.id !== id));
+    setClients((prev) => prev.filter((c) => c.id !== id));
   };
 
   const form = (
-    <div className="space-y-6">
-      <section className="space-y-4">
-        <div>
-          <h2 className="text-[15px] font-black text-[var(--vendor-text)]">Add New Client</h2>
+    <div className="space-y-3">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+        {/* ── Upload Column ── */}
+        <div className="lg:col-span-4 space-y-5">
+          <FormSection title="Upload Client Logos">
+            <MultiImageUpload
+              items={clients.map((c) => ({
+                id: c.id,
+                imageUrl: c.logoUrl,
+                alt: c.name,
+              }))}
+              onAdd={handleAdd}
+              onRemove={(item) => removeClient(item.id as string)}
+              maxItems={30}
+              accept="image/*"
+              tileSize={92}
+              variant="fullwidth"
+              uploadHeight={180}
+              hideTiles
+              hint="JPG, PNG, SVG or WebP (Max. 2MB)"
+            />
+          </FormSection>
         </div>
-        <ImageUpload
-          key={draftLogo ?? "empty-client-logo"}
-          value={draftLogo}
-          label="Upload Logo"
-          title="Drag & drop client logo here"
-          browseText="or click to browse"
-          hint="JPG, PNG, SVG or WebP"
-          recommendedSize="(Max. 2MB)"
-          size="wide"
-          dropzoneClassName="h-[170px]"
-          previewClassName="h-[170px]"
-          onFileSelect={handleLogoSelect}
-          onRemove={() => setDraftLogo(null)}
-        />
-        <BuilderCountedInput
-          label="Client Name"
-          value={clientName}
-          onChange={setClientName}
-          maxLength={100}
-          placeholder="Enter client name"
-        />
-        <div className="flex justify-end">
-          <PrimaryButton type="button" size="sm" onClick={addClient} className="h-9 px-5">
-            <Plus className="h-4 w-4" />
-            Add Client
-          </PrimaryButton>
-        </div>
-      </section>
 
-      <section className="space-y-3">
-        <h2 className="text-[13px] font-black text-[var(--vendor-text)]">
-          Added Clients ({clients.length})
-        </h2>
-        <div className="space-y-2">
-          {clients.map((client) => (
-            <div
-              key={client.id}
-              className="flex items-center gap-3 rounded-[var(--vendor-radius-panel)] border border-[var(--vendor-border)] bg-white px-3 py-2 shadow-sm"
-            >
-              <GripVertical className="h-4 w-4 shrink-0 cursor-grab text-[var(--vendor-text-muted)]" />
-              <div className="flex h-9 w-16 shrink-0 items-center justify-center overflow-hidden rounded-[var(--vendor-radius-control)] border border-[var(--vendor-border)] bg-white p-1">
-                <img src={client.logoUrl} alt={client.name} className="max-h-full max-w-full object-contain" />
+        {/* ── Logo Grid Column ── */}
+        <div className="lg:col-span-8 space-y-5">
+          <FormSection title="Client Logo Directory">
+            {clients.length > 0 ? (
+              <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4">
+                {clients.map((client) => (
+                  <div key={client.id} className="relative group">
+                    <div className="flex h-[110px] items-center justify-center overflow-hidden rounded-[var(--vendor-radius-panel)] border border-[var(--vendor-border)] bg-white p-4 transition-all group-hover:shadow-sm">
+                      <img
+                        src={client.logoUrl}
+                        alt={client.name}
+                        className="max-h-full max-w-full object-contain"
+                      />
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => removeClient(client.id)}
+                      className="absolute -right-2 -top-2 flex h-5 w-5 items-center justify-center rounded-full bg-slate-800 text-white shadow-md hover:bg-rose-500 transition-colors"
+                      aria-label={`Remove ${client.name}`}
+                    >
+                      <X className="h-3 w-3" />
+                    </button>
+                  </div>
+                ))}
               </div>
-              <p className="min-w-0 flex-1 truncate text-[12px] font-black text-[var(--vendor-text)]">
-                {client.name}
-              </p>
-              <OutlineButton
-                type="button"
-                size="icon-xs"
-                onClick={() => removeClient(client.id)}
-                className="text-rose-500 hover:text-rose-600"
-              >
-                <Trash2 className="h-3.5 w-3.5" />
-              </OutlineButton>
-            </div>
-          ))}
+            ) : (
+              <div className="flex h-[180px] flex-col items-center justify-center rounded-[var(--vendor-radius-panel)] border border-dashed border-[var(--vendor-border)] bg-slate-50/50 p-6 text-center">
+                <p className="text-[12px] font-bold text-[var(--vendor-text-muted)]">
+                  No client logos uploaded yet
+                </p>
+                <p className="text-[11px] text-[var(--vendor-text-muted)] mt-1">
+                  Use the upload box on the left to add your first client logos.
+                </p>
+              </div>
+            )}
+          </FormSection>
         </div>
-        <p className="text-[12px] font-medium text-[var(--vendor-text-muted)]">
-          You can upload up to 30 clients.
-        </p>
-      </section>
-    </div>
-  );
-
-  const preview = (
-    <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-4">
-      {clients.map((client) => (
-        <div
-          key={client.id}
-          className="flex h-[190px] items-center justify-center rounded-[var(--vendor-radius-panel)] border border-[var(--vendor-border)] bg-white p-8 shadow-sm"
-        >
-          <img src={client.logoUrl} alt={client.name} className="max-h-full max-w-full object-contain" />
-        </div>
-      ))}
+      </div>
     </div>
   );
 
   return (
     <WebsiteBuilderLayout
       title="Portfolio - Clients"
-      breadcrumbs={[
-        { label: "Dashboard", href: "/dashboard" },
-        { label: "Portfolio", href: "/website/portfolio" },
-        { label: "Clients" },
-      ]}
       form={form}
-      preview={preview}
-      previewTitle="Live Preview"
-      previewSubtitle="This is how the client logo wall will appear on the website."
       saveLabel="Save Changes"
-      contentClassName="xl:grid-cols-[minmax(340px,32fr)_minmax(0,68fr)]"
+      onSave={handleSave}
+      onCancel={handleCancel}
+      isSaving={isSaving}
     />
   );
 }

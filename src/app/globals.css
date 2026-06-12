@@ -1,30 +1,30 @@
 @import "tailwindcss";
 
 :root {
-  --color-primary: #2563eb;
-  --color-primary-hover: #1d4ed8;
-  --color-accent: #7c3aed;
-  --color-accent-hover: #6d28d9;
+  --color-primary: #2457d6;
+  --color-primary-hover: #1e46b5;
+  --color-accent: #0f9f8f;
+  --color-accent-hover: #0b8074;
   --color-sidebar: #0f172a;
   --color-sidebar-hover: #1e293b;
   --color-success: #22c55e;
   --color-warning: #f59e0b;
   --color-danger: #ef4444;
-  --color-info: #06b6d4;
-  --color-background: #f8fafc;
+  --color-info: #0891b2;
+  --color-background: #f6f8fb;
   --color-card: #ffffff;
   --color-border: #e2e8f0;
   --color-text: #0f172a;
   --color-text-secondary: #64748b;
   --color-text-muted: #94a3b8;
-  --radius-card: 20px;
-  --radius-input: 10px;
-  --radius-button: 12px;
-  --radius-sidebar-item: 10px;
+  --radius-card: 8px;
+  --radius-input: 4px;
+  --radius-button: 7px;
+  --radius-sidebar-item: 7px;
   --radius-badge: 999px;
-  --button-height: 44px;
+  --button-height: 36px;
   --button-radius: var(--radius-button);
-  --button-text-size: 14px;
+  --button-text-size: 13px;
   --button-primary-bg: var(--color-primary);
   --button-primary-hover: var(--color-primary-hover);
   --button-primary-text: #ffffff;
@@ -32,13 +32,13 @@
   --button-outline-border: var(--color-border);
   --button-outline-text: var(--color-primary);
   --button-outline-hover-bg: #f8fafc;
-  --shadow-card: 0 1px 3px rgba(0, 0, 0, 0.08);
-  --shadow-card-hover: 0 10px 25px rgba(0, 0, 0, 0.08);
-  --sidebar-width: 220px;
-  --header-height: 64px;
-  --content-padding: 14px;
+  --shadow-card: 0 1px 2px rgb(15 23 42 / 0.06);
+  --shadow-card-hover: 0 12px 24px rgb(15 23 42 / 0.08);
+  --sidebar-width: 200px;
+  --header-height: 52px;
+  --content-padding: 10px;
   --content-max-width: 1200px;
-  --layout-gap: 16px;
+  --layout-gap: 12px;
   --vendor-page-bg: hsl(225 15% 96%);
   --vendor-panel-bg: hsl(0 0% 100%);
   --vendor-border: hsl(214.3 32% 91%);
@@ -82,17 +82,25 @@
   box-sizing: border-box;
 }
 
+html, body {
+  height: 100%;
+  /* Do NOT set overflow: hidden here.
+     The shell component manages its own overflow via 100dvh + flex layout.
+     Locking overflow on html/body prevents scrolling on mobile browsers
+     and breaks any page that uses normal document flow. */
+}
+
 html {
-  min-height: 100%;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
 }
 
 body {
-  min-height: 100%;
   margin: 0;
-  background: var(--color-background);
+  background:
+    linear-gradient(180deg, #eef3ff 0, rgba(238, 243, 255, 0) 220px),
+    var(--color-background);
   color: var(--color-text);
   font-family: var(--font-inter), Inter, system-ui, sans-serif;
 }
@@ -106,4 +114,291 @@ textarea {
 
 button {
   cursor: pointer;
+}
+
+/* Premium thin scrollbar styles */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}
+
+/* Firefox scrollbar styling */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #cbd5e1 transparent;
+}
+
+/* ─────────────────────────────────────────────────────────────────────────────
+   Website Builder Panel — Compact, mobile-first overrides
+   ─────────────────────────────────────────────────────────────────────────── */
+
+/* 1. Panel outer padding */
+.website-builder-form-panel,
+.website-builder-sidebar-panel {
+  padding: 4px !important;
+}
+
+/* 2. Scroll container — hide scrollbar chrome, keep scrollability */
+.website-builder-form-panel > div,
+.website-builder-sidebar-panel > div {
+  padding: 4px !important;
+  scrollbar-width: none !important;
+  -ms-overflow-style: none !important;
+}
+
+.website-builder-form-panel > div::-webkit-scrollbar,
+.website-builder-sidebar-panel > div::-webkit-scrollbar {
+  display: none !important;
+}
+
+/* 3. Section cards */
+.website-builder-form-panel section,
+.website-builder-sidebar-panel section {
+  padding: 10px !important;
+  margin-top: 8px !important;
+  margin-bottom: 0 !important;
+  /* Allow grid children to shrink below their natural width */
+  overflow: visible !important;
+}
+
+/* 4. Grid children — prevent overflow past their column */
+.website-builder-form-panel .grid > *,
+.website-builder-sidebar-panel .grid > * {
+  min-width: 0 !important;
+}
+
+/* 5. Gap normalisation */
+.website-builder-form-panel :is(.gap-3, .gap-4),
+.website-builder-sidebar-panel :is(.gap-3, .gap-4) {
+  gap: 8px !important;
+}
+
+.website-builder-form-panel .gap-2,
+.website-builder-sidebar-panel .gap-2 {
+  gap: 6px !important;
+}
+
+/* 6. Label → input spacing */
+.website-builder-form-panel label + div,
+.website-builder-sidebar-panel label + div,
+.website-builder-form-panel label + input,
+.website-builder-sidebar-panel label + input {
+  margin-top: 2px !important;
+}
+
+/* 7. Input heights — 32px on mobile, 34px on sm+
+      We target the common element types but deliberately exclude
+      checkboxes / radios / file inputs / range sliders. */
+.website-builder-form-panel input:not([type="file"]):not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+.website-builder-sidebar-panel input:not([type="file"]):not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+.website-builder-form-panel select,
+.website-builder-sidebar-panel select {
+  height: 2rem !important; /* 32px — fits the compact panel */
+  padding-left: 0.5rem !important;
+  padding-right: 0.5rem !important;
+  font-size: 11px !important;
+}
+
+@media (min-width: 640px) {
+  .website-builder-form-panel input:not([type="file"]):not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+  .website-builder-sidebar-panel input:not([type="file"]):not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+  .website-builder-form-panel select,
+  .website-builder-sidebar-panel select {
+    height: 2.125rem !important; /* 34px on sm+ */
+  }
+}
+
+/* 8. Textarea */
+.website-builder-form-panel textarea,
+.website-builder-sidebar-panel textarea {
+  min-height: 4rem !important;
+  font-size: 11px !important;
+}
+
+/* 9. Typography */
+.website-builder-form-panel label,
+.website-builder-sidebar-panel label {
+  font-size: 10px !important;
+  font-weight: 600 !important;
+}
+
+.website-builder-form-panel :is(h1, h2),
+.website-builder-sidebar-panel :is(h1, h2) {
+  font-size: 12px !important;
+  font-weight: 800 !important;
+}
+
+@media (min-width: 640px) {
+  .website-builder-form-panel :is(h1, h2),
+  .website-builder-sidebar-panel :is(h1, h2) {
+    font-size: 13px !important;
+  }
+}
+
+.website-builder-form-panel p,
+.website-builder-sidebar-panel p {
+  font-size: 10px !important;
+}
+
+.website-builder-form-panel button,
+.website-builder-sidebar-panel button {
+  font-size: 11px !important;
+}
+
+/* 10. Table cells */
+.website-builder-form-panel table th,
+.website-builder-form-panel table td {
+  padding: 4px 8px !important;
+}
+
+/* ─────────────────────────────────────────────────────────────────────────────
+   Range slider custom styling
+   ─────────────────────────────────────────────────────────────────────────── */
+
+.range-slider-input {
+  -webkit-appearance: none;
+  appearance: none;
+  outline: none;
+  border: none !important;
+  box-shadow: none !important;
+  height: 12px !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  background: transparent !important;
+  width: 100% !important;
+}
+
+.range-slider-input::-webkit-slider-runnable-track {
+  width: 100% !important;
+  height: 6px;
+  border-radius: 999px;
+  border: none;
+  background: var(--slider-track-bg, #cbd5e1) !important;
+}
+
+.range-slider-input::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #ffffff !important;
+  border: 2px solid var(--vendor-primary-btn, #2457d6) !important;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+  cursor: pointer;
+  transition: transform 0.1s ease, border-color 0.1s ease;
+  margin-top: -3px !important;
+}
+
+.range-slider-input::-webkit-slider-thumb:hover {
+  transform: scale(1.15);
+}
+
+.range-slider-input::-moz-range-track {
+  width: 100% !important;
+  height: 6px;
+  border-radius: 999px;
+  border: none;
+  background: var(--slider-track-bg, #cbd5e1) !important;
+}
+
+.range-slider-input::-moz-range-thumb {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #ffffff !important;
+  border: 2px solid var(--vendor-primary-btn, #2457d6) !important;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+  cursor: pointer;
+  transition: transform 0.1s ease, border-color 0.1s ease;
+}
+
+.range-slider-input::-moz-range-thumb:hover {
+  transform: scale(1.15);
+}
+
+/* ─────────────────────────────────────────────────────────────────────────────
+   Dense builder form — ultra-compact variant
+   ─────────────────────────────────────────────────────────────────────────── */
+
+.dense-builder-form {
+  display: flex;
+  flex-direction: column;
+  gap: 4px !important;
+}
+
+.dense-builder-form label:not(.cursor-pointer) {
+  font-size: 9px !important;
+  font-weight: 700 !important;
+  color: var(--vendor-text-muted) !important;
+}
+
+.dense-builder-form input:not([type="file"]):not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+.dense-builder-form select,
+.dense-builder-form button[role="combobox"],
+.dense-builder-form .flex.items-center.gap-2.border {
+  height: 1.5rem !important;
+  font-size: 9px !important;
+  padding-left: 0.25rem !important;
+  padding-right: 0.25rem !important;
+}
+
+.dense-builder-form textarea {
+  min-height: 2.25rem !important;
+  font-size: 9px !important;
+  padding: 0.25rem !important;
+}
+
+.dense-builder-form label.cursor-pointer.flex-col {
+  height: 2.5rem !important;
+  padding: 0.125rem !important;
+  gap: 1px !important;
+}
+
+.dense-builder-form label.cursor-pointer.flex-col svg {
+  width: 12px !important;
+  height: 12px !important;
+}
+
+.dense-builder-form label.cursor-pointer.flex-col p {
+  font-size: 8px !important;
+  line-height: 1 !important;
+}
+
+.dense-builder-form h2 {
+  font-size: 9.5px !important;
+  margin: 0 !important;
+}
+
+.dense-builder-form h3 {
+  font-size: 8.5px !important;
+  margin: 0 !important;
+}
+
+.dense-builder-form .space-y-2\.5 > :not([hidden]) ~ :not([hidden]),
+.dense-builder-form .space-y-2 > :not([hidden]) ~ :not([hidden]),
+.dense-builder-form .space-y-1\.5 > :not([hidden]) ~ :not([hidden]),
+.dense-builder-form .space-y-1 > :not([hidden]) ~ :not([hidden]) {
+  margin-top: 2px !important;
+}
+
+.scrollbar-none {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.scrollbar-none::-webkit-scrollbar {
+  display: none;
 }

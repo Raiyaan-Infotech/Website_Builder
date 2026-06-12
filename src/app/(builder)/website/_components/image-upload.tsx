@@ -1,167 +1,101 @@
 "use client";
-
 import * as React from "react";
 import { CloudUpload, X } from "lucide-react";
-import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
 interface ImageUploadProps {
-  value?: string | null;
   label?: string;
-  title?: string;
-  browseText?: string;
-  hint?: string;
+  value?: string;
   recommendedSize?: string;
-  thumbnailAlt?: string;
-  accept?: string;
-  disabled?: boolean;
-  compact?: boolean;
-  size?: "sm" | "md" | "wide";
-  className?: string;
-  dropzoneClassName?: string;
-  previewClassName?: string;
-  inputId?: string;
+  maxFileSize?: string;
   onFileSelect?: (file: File) => void;
   onRemove?: () => void;
+  className?: string;
 }
 
 export function ImageUpload({
-  value,
   label,
-  title = "Click to upload",
-  browseText = "or drag and drop",
-  hint = "PNG, JPG, SVG",
-  recommendedSize = "(Max: 2MB)",
-  thumbnailAlt = "Uploaded image preview",
-  accept = "image/png,image/jpeg,image/webp,image/svg+xml",
-  disabled = false,
-  compact = false,
-  size = "sm",
-  className,
-  dropzoneClassName,
-  previewClassName,
-  inputId,
+  value,
+  recommendedSize,
+  maxFileSize,
   onFileSelect,
   onRemove,
+  className,
 }: ImageUploadProps) {
-  const generatedId = React.useId();
-  const id = inputId ?? generatedId;
-  const [isDragging, setIsDragging] = React.useState(false);
-  const [localPreview, setLocalPreview] = React.useState<string | null>(null);
-  const previewSrc = value ?? localPreview;
-  const sizeClass =
-    size === "wide"
-      ? "h-32 w-full"
-      : size === "md" && !compact
-        ? "h-[112px] w-[112px]"
-        : "h-[92px] w-[92px]";
+  const inputRef = React.useRef<HTMLInputElement>(null);
 
-  React.useEffect(() => {
-    return () => {
-      if (localPreview) URL.revokeObjectURL(localPreview);
-    };
-  }, [localPreview]);
+  const handleClick = () => inputRef.current?.click();
 
-  const selectFile = (file: File | undefined) => {
-    if (!file || disabled) return;
-    if (localPreview) URL.revokeObjectURL(localPreview);
-    setLocalPreview(URL.createObjectURL(file));
-    onFileSelect?.(file);
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file && onFileSelect) onFileSelect(file);
+    e.target.value = "";
   };
 
-  const handleDrop = (event: React.DragEvent<HTMLLabelElement>) => {
-    event.preventDefault();
-    setIsDragging(false);
-    selectFile(event.dataTransfer.files?.[0]);
-  };
-
-  const handleRemove = () => {
-    if (localPreview) URL.revokeObjectURL(localPreview);
-    setLocalPreview(null);
-    onRemove?.();
+  const handleDrop = (e: React.DragEvent) => {
+    e.preventDefault();
+    const file = e.dataTransfer.files?.[0];
+    if (file && onFileSelect) onFileSelect(file);
   };
 
   return (
-    <div className={cn("space-y-2", className)}>
-      {label ? (
-        <label className="text-[12px] font-semibold text-[var(--vendor-text)]" htmlFor={id}>
+    <div className={cn("space-y-1", className)}>
+      {label && (
+        <label className="block text-[11px] font-semibold text-[var(--vendor-text-muted)] uppercase tracking-[0.15em]">
           {label}
         </label>
-      ) : null}
+      )}
 
-      {previewSrc ? (
-        <div
-          className={cn(
-            "relative overflow-hidden rounded-[var(--vendor-radius-panel)] border border-[var(--vendor-border)] bg-[var(--vendor-panel-bg)]",
-            sizeClass,
-            previewClassName,
-          )}
-        >
-          <img src={previewSrc} alt={thumbnailAlt} className="h-full w-full object-cover" />
-          <Button
+      {value ? (
+        /* ── Uploaded state ── */
+        <div className="relative rounded-[var(--vendor-radius-control)] overflow-hidden border border-[var(--vendor-border)]">
+          <img
+            src={value}
+            alt="Slide"
+            className="w-full h-24 object-cover"
+          />
+          <button
             type="button"
-            variant="outline"
-            size="icon-xs"
-            onClick={handleRemove}
-            disabled={disabled}
-            className="absolute right-1 top-1 bg-white/95 text-rose-500 hover:bg-white"
+            onClick={onRemove}
+            className="absolute top-1.5 right-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-black/60 text-white hover:bg-black/80 transition-colors"
           >
             <X className="h-3 w-3" />
-          </Button>
+          </button>
         </div>
       ) : (
-        <label
-          htmlFor={id}
-          onDragOver={(event) => {
-            event.preventDefault();
-            setIsDragging(true);
-          }}
-          onDragLeave={() => setIsDragging(false)}
+        /* ── Empty / upload state ── */
+        <div
+          role="button"
+          tabIndex={0}
+          onClick={handleClick}
+          onKeyDown={(e) => e.key === "Enter" && handleClick()}
+          onDragOver={(e) => e.preventDefault()}
           onDrop={handleDrop}
-          className={cn(
-            "flex cursor-pointer flex-col items-center justify-center gap-1 rounded-[var(--vendor-radius-panel)] border border-dashed p-2 text-center transition-colors",
-            sizeClass,
-            isDragging
-              ? "border-[var(--vendor-primary-btn)] bg-[var(--vendor-primary-btn)]/5"
-              : "border-[var(--vendor-primary-btn)]/35 bg-[var(--vendor-panel-bg)] hover:border-[var(--vendor-primary-btn)] hover:bg-[var(--vendor-primary-btn)]/5",
-            disabled && "pointer-events-none opacity-50",
-            dropzoneClassName,
-          )}
+          className="flex flex-col items-center justify-center gap-1 rounded-[var(--vendor-radius-control)] border border-dashed border-[var(--vendor-border)] bg-slate-50/60 px-4 py-4 text-center cursor-pointer hover:bg-slate-100/60 transition-colors"
         >
-          <CloudUpload className="h-5 w-5 text-[var(--vendor-primary-btn)]" />
-          <div>
-            <p className="text-[9px] font-black leading-tight text-[var(--vendor-primary-btn)]">
-              {title}
+          <CloudUpload className="h-6 w-6 text-[var(--vendor-text-muted)] mb-0.5" />
+          <p className="text-[11px] font-semibold text-[var(--vendor-text)]">
+            Click to upload
+          </p>
+          <p className="text-[10px] text-[var(--vendor-text-muted)]">
+            or drag and drop
+          </p>
+          {(recommendedSize || maxFileSize) && (
+            <p className="text-[10px] text-[var(--vendor-text-muted)] mt-0.5 leading-tight">
+              {recommendedSize && <>Recommended: {recommendedSize}<br /></>}
+              {maxFileSize && `(Max: ${maxFileSize})`}
             </p>
-            {browseText ? (
-              <p className="mt-0.5 text-[8px] font-medium leading-tight text-[var(--vendor-text-muted)]">
-                {browseText}
-              </p>
-            ) : null}
-          </div>
-          <div>
-            {hint ? (
-              <p className="text-[8px] font-semibold leading-tight text-[var(--vendor-text-muted)]">
-                {hint}
-              </p>
-            ) : null}
-            {recommendedSize ? (
-              <p className="text-[8px] font-semibold leading-tight text-[var(--vendor-text-muted)]">
-                {recommendedSize}
-              </p>
-            ) : null}
-          </div>
-
-          <input
-            id={id}
-            type="file"
-            accept={accept}
-            className="sr-only"
-            disabled={disabled}
-            onChange={(event) => selectFile(event.target.files?.[0])}
-          />
-        </label>
+          )}
+        </div>
       )}
+
+      <input
+        ref={inputRef}
+        type="file"
+        accept="image/*"
+        className="hidden"
+        onChange={handleChange}
+      />
     </div>
   );
 }

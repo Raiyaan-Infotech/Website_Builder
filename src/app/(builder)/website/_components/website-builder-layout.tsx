@@ -1,7 +1,7 @@
 "use client";
 
 import type * as React from "react";
-import { HelpCircle, Save } from "lucide-react";
+import { Eye, HelpCircle, Save, X } from "lucide-react";
 import { OutlineButton, PrimaryButton } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { PageBreadcrumbs } from "./page-breadcrumbs";
@@ -15,12 +15,15 @@ interface WebsiteBuilderLayoutProps {
   title: string;
   breadcrumbs?: WebsiteBuilderBreadcrumbItem[];
   form: React.ReactNode;
-  preview: React.ReactNode;
+  preview?: React.ReactNode;
   previewTitle?: string;
   previewSubtitle?: string;
   saveLabel?: string;
+  cancelLabel?: string;
   howItWorksLabel?: string;
   onSave?: () => void;
+  onCancel?: () => void;
+  onPreview?: () => void;
   onHowItWorks?: () => void;
   isSaving?: boolean;
   disableSave?: boolean;
@@ -32,18 +35,21 @@ interface WebsiteBuilderLayoutProps {
   className?: string;
   sidebar?: React.ReactNode;
   sidebarClassName?: string;
+  hideHeader?: boolean;
 }
 
 export function WebsiteBuilderLayout({
   title,
   breadcrumbs = [],
   form,
-  preview,
   previewTitle = "Live Preview",
   previewSubtitle,
   saveLabel = "Save Changes",
+  cancelLabel = "Cancel",
   howItWorksLabel = "How It Works",
   onSave,
+  onCancel,
+  onPreview,
   onHowItWorks,
   isSaving = false,
   disableSave = false,
@@ -55,116 +61,116 @@ export function WebsiteBuilderLayout({
   className,
   sidebar,
   sidebarClassName,
+  hideHeader = false,
 }: WebsiteBuilderLayoutProps) {
   return (
     <div
       className={cn(
-        "min-h-full bg-[var(--vendor-page-bg)] px-5 py-5 lg:px-7",
+        "flex flex-col overflow-hidden bg-[var(--vendor-page-bg)]",
+        // Responsive padding: tighter on mobile, comfortable on desktop
+        "px-2 py-1.5 sm:px-3",
+        "h-full",
         className,
       )}
     >
-      <header className="mb-5 flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
-        <div className="min-w-0">
-          <h1 className="text-2xl font-black tracking-tight text-[var(--vendor-text)]">
-            {title}
-          </h1>
-          {breadcrumbs.length > 0 ? (
-            <PageBreadcrumbs
-              overrides={breadcrumbs}
-              className="mt-2"
-            />
-          ) : (
-            <PageBreadcrumbs className="mt-2" />
-          )}
-        </div>
+      {!hideHeader && (
+        <header className="mb-1.5 flex shrink-0 flex-col gap-1.5">
+          {/* Title row */}
+          <div className="min-w-0">
+            <h1 className="text-[15px] font-black leading-5 text-[var(--vendor-text)] truncate">
+              {title}
+            </h1>
+            {breadcrumbs.length > 0 ? (
+              <PageBreadcrumbs overrides={breadcrumbs} className="mt-0.5" />
+            ) : (
+              <PageBreadcrumbs className="mt-0.5" />
+            )}
+          </div>
 
-        <div className="flex shrink-0 flex-wrap items-center gap-3">
-          {topActions}
-          <OutlineButton
-            type="button"
-            size="sm"
-            onClick={onHowItWorks}
-            className="h-10 px-5"
-          >
-            <HelpCircle className="h-4 w-4" />
-            {howItWorksLabel}
-          </OutlineButton>
-          <PrimaryButton
-            type="button"
-            size="sm"
-            onClick={onSave}
-            disabled={disableSave || isSaving}
-            className="h-10 px-5 shadow-sm"
-          >
-            <Save className="h-4 w-4" />
-            {isSaving ? "Saving..." : saveLabel}
-          </PrimaryButton>
-        </div>
-      </header>
+          {/* Action buttons row — scrollable on mobile so they never wrap to 2 rows */}
+          <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5 scrollbar-none">
+            {topActions}
+            <OutlineButton
+              type="button"
+              size="sm"
+              onClick={
+                onPreview ||
+                (() => window.open("/website/preview-publish", "_blank"))
+              }
+              className="h-8 shrink-0 px-2.5 text-[11px] gap-1 sm:px-3 sm:text-[12px] sm:gap-1.5"
+            >
+              <Eye className="h-3.5 w-3.5 shrink-0" />
+              <span>Preview</span>
+            </OutlineButton>
+            {onHowItWorks && (
+              <OutlineButton
+                type="button"
+                size="sm"
+                onClick={onHowItWorks}
+                className="h-8 shrink-0 px-2.5 text-[11px] sm:px-3"
+              >
+                <HelpCircle className="h-3.5 w-3.5 shrink-0" />
+                <span className="hidden sm:inline">{howItWorksLabel}</span>
+              </OutlineButton>
+            )}
+            {onCancel && (
+              <OutlineButton
+                type="button"
+                size="sm"
+                onClick={onCancel}
+                className="h-8 shrink-0 px-2.5 text-[11px] gap-1 sm:px-3 sm:text-[12px] sm:gap-1.5"
+              >
+                <X className="h-3.5 w-3.5 shrink-0" />
+                <span>{cancelLabel}</span>
+              </OutlineButton>
+            )}
+            <PrimaryButton
+              type="button"
+              size="sm"
+              onClick={onSave}
+              disabled={disableSave || isSaving}
+              className="h-8 shrink-0 px-2.5 text-[11px] shadow-sm sm:px-3 sm:text-[12px]"
+            >
+              <Save className="h-3.5 w-3.5 shrink-0" />
+              <span>{isSaving ? "Saving…" : saveLabel}</span>
+            </PrimaryButton>
+          </div>
+        </header>
+      )}
+
       <div
         className={cn(
-          "grid min-h-[calc(100vh-190px)] grid-cols-1 gap-3",
-          sidebar
-            ? "xl:grid-cols-[minmax(0,1fr)_minmax(0,0.55fr)]"
-            : "xl:grid-cols-[minmax(560px,0.52fr)_minmax(0,1fr)]",
+          "grid min-h-0 min-w-0 flex-1 grid-cols-1 gap-2 overflow-hidden",
+          sidebar &&
+            "xl:grid-cols-[minmax(0,1fr)_minmax(240px,280px)]",
           contentClassName,
         )}
       >
+        {/* Main form panel */}
         <aside
           className={cn(
-            "rounded-[var(--vendor-radius-panel)] border border-[var(--vendor-border)] bg-[var(--vendor-panel-bg)] p-5 shadow-sm",
+            "flex h-full max-h-full min-w-0 max-w-full flex-col overflow-hidden rounded-[var(--vendor-radius-panel)] border border-[var(--vendor-border)] bg-[var(--vendor-panel-bg)] shadow-sm website-builder-form-panel",
             leftClassName,
           )}
         >
-          {sidebar ? (
-            <div className="flex min-h-full divide-x divide-[var(--vendor-border)]">
-              <div className="min-w-0 flex-1 pr-5 space-y-4 overflow-auto">
-                {form}
-              </div>
-              <div
-                className={cn(
-                  "w-[240px] shrink-0 pl-5 space-y-4",
-                  sidebarClassName,
-                )}
-              >
-                {sidebar}
-              </div>
-            </div>
-          ) : (
-            form
-          )}
+          <div className="builder-form-scroll h-full min-h-0 min-w-0 max-w-full flex-1 overflow-x-hidden overflow-y-auto p-2 sm:p-3">
+            {form}
+          </div>
         </aside>
 
-        {/* Preview col */}
-        <section
-          className={cn(
-            "rounded-[var(--vendor-radius-panel)] border border-[var(--vendor-border)] bg-[var(--vendor-panel-bg)] p-5 shadow-sm",
-            rightClassName,
-          )}
-        >
-          <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-            <div className="min-w-0">
-              <div className="flex items-center gap-3">
-                <span
-                  className="h-2.5 w-2.5 rounded-full bg-emerald-500"
-                  aria-hidden="true"
-                />
-                <h2 className="text-[15px] font-black tracking-tight text-[var(--vendor-text)]">
-                  {previewTitle}
-                </h2>
-              </div>
-              {previewSubtitle ? (
-                <p className="ml-5 mt-2 text-[13px] font-medium leading-5 text-[var(--vendor-text-muted)]">
-                  {previewSubtitle}
-                </p>
-              ) : null}
+        {/* Optional sidebar */}
+        {sidebar ? (
+          <aside
+            className={cn(
+              "flex h-full max-h-full min-w-0 max-w-full flex-col overflow-hidden rounded-[var(--vendor-radius-panel)] border border-[var(--vendor-border)] bg-[var(--vendor-panel-bg)] shadow-sm website-builder-sidebar-panel",
+              sidebarClassName,
+            )}
+          >
+            <div className="min-h-0 flex-1 overflow-y-auto p-2 sm:p-3">
+              {sidebar}
             </div>
-            {previewActions ? (
-              <div className="shrink-0">{previewActions}</div>
-            ) : null}
-          </div>
-          {preview}
-        </section>
+          </aside>
+        ) : null}
       </div>
     </div>
   );
